@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบจัดการออเดอร์ (Admin)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* (CSS เดิมทั้งหมด) */
+    :root {
+      --primary-color: #00B14F; 
+      --primary-hover: #009A45;
+      --blue-color: #007bff;
+      --blue-hover: #0056b3;
+      --red-color: #dc3545;
+      --red-hover: #c82333;
+    }
+    body { 
+      margin: 0; font-family: 'Mitr', sans-serif; background: #f5f5f5; 
+    }
+    .header { 
+      background: white; padding: 20px 40px; display: flex; 
+      justify-content: space-between; box-shadow: 0 2px 5px rgba(0,0,0,0.05); 
+      align-items: center; 
+    }
+    .header h1 { color: #333; margin: 0; font-size: 1.5rem; }
+    .logout-btn {
+      background: #f1f1f1; color: #333; border: none; padding: 10px 15px;
+      font-family: 'Mitr', sans-serif; font-size: 1rem; border-radius: 4px;
+      cursor: pointer; transition: 0.3s; text-decoration: none;
+    }
+    .logout-btn:hover { background: #e0e0e0; }
+    .container { max-width: 900px; margin: 20px auto; padding: 20px; }
+    #loading, #no-orders {
+      text-align: center; font-size: 1.2rem; color: #666; padding: 50px;
+    }
+    .order-card {
+      background: white; border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      margin-bottom: 20px; overflow: hidden;
+    }
+    .order-header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f9f9f9; padding: 15px 20px; border-bottom: 1px solid #eee;
+    }
+    .order-header h3 { margin: 0; color: #333; font-size: 1.1rem; }
+    .order-header .order-time { font-size: 0.9rem; color: #555; }
+    .order-body { display: flex; flex-wrap: wrap; padding: 20px; gap: 20px; }
+    .customer-info { flex: 1; min-width: 250px; }
+    .items-info { flex: 2; min-width: 300px; }
+    .customer-info p { margin: 0 0 10px 0; color: #555; }
+    .customer-info strong { color: #333; }
+    .order-items { border-top: 1px solid #eee; padding-top: 10px; }
+    .order-item {
+      display: flex; justify-content: space-between;
+      font-size: 0.95rem; color: #666; margin-bottom: 5px;
+    }
+    .order-total {
+      margin-top: 15px; padding-top: 15px; border-top: 2px solid #333;
+      font-size: 1.2rem; font-weight: 600; text-align: right;
+      color: var(--primary-color);
+    }
+    .order-status {
+      padding: 5px 12px; border-radius: 15px;
+      font-weight: 500; font-size: 0.9rem; text-align: center;
+    }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-cooking { background: #cce5ff; color: #004085; }
+    .status-delivering { background: #ffeccc; color: #835b00; }
+    .status-delivered { background: #d4edda; color: #155724; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+    .admin-controls {
+      padding: 15px 20px;
+      background: #fdfdfd;
+      border-top: 1px solid #eee;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .admin-controls .status-text {
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .admin-btn {
+      border: none;
+      padding: 8px 15px;
+      font-family: 'Mitr', sans-serif;
+      font-size: 0.95rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+    .admin-btn-accept { background: var(--primary-color); color: white; }
+    .admin-btn-accept:hover { background: var(--primary-hover); }
+    .admin-btn-send { background: var(--blue-color); color: white; }
+    .admin-btn-send:hover { background: var(--blue-hover); }
+    .admin-btn-cancel { background: var(--red-color); color: white; }
+    .admin-btn-cancel:hover { background: var(--red-hover); }
+    .status-info {
+      font-weight: 500;
+      font-size: 1rem;
+      padding: 8px 15px;
+    }
+
+    /* --- (NEW) Custom Modal Styles --- */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      display: flex; justify-content: center; align-items: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: white; border-radius: 8px;
+      padding: 25px 30px;
+      min-width: 300px; max-width: 450px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+      text-align: center;
+      font-family: 'Mitr', sans-serif;
+    }
+    .modal-content h3 { margin-top: 0; color: #333; }
+    .modal-content p { color: #555; font-size: 1rem; margin-bottom: 25px; }
+    .modal-actions { display: flex; justify-content: center; gap: 15px; }
+    .modal-btn {
+      border: none; padding: 10px 20px; font-family: 'Mitr', sans-serif;
+      font-size: 1rem; border-radius: 4px; cursor: pointer; transition: 0.3s;
+      min-width: 100px;
+    }
+    .modal-btn.confirm { background: var(--primary-color); color: white; }
+    .modal-btn.confirm:hover { background: var(--primary-hover); }
+    .modal-btn.cancel { background: #f1f1f1; color: #333; }
+    .modal-btn.cancel:hover { background: #e0e0e0; }
+    /* --- End Modal Styles --- */
+
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>ระบบจัดการออเดอร์</h1>
+    <button id="logoutBtn" class="logout-btn">ออกจากระบบ</button>
+  </div>
+
+  <div class="container">
+    <div id="order-list">
+      <div id="loading">กำลังรอออเดอร์ใหม่...</div>
+    </div>
+  </div>
+
+  <div id="customModal" class="modal-overlay" style="display:none;">
+    <div class="modal-content">
+      <h3 id="modalTitle">หัวข้อ</h3>
+      <p id="modalMessage">ข้อความ...</p>
+      <div class="modal-actions">
+        <button id="modalBtnConfirm" class="modal-btn confirm">ตกลง</button>
+        <button id="modalBtnCancel" class="modal-btn cancel">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script> 
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAnJP2Y3otef0eBDp6Ki4fOiNDt2fqqhOg",
+      authDomain: "archewafood.firebaseapp.com",
+      projectId: "archewafood",
+      storageBucket: "archewafood.firebasestorage.app",
+      messagingSenderId: "539717560346",
+      appId: "1:539717560346:web:a9a69334d4c8a8839349a3",
+      measurementId: "G-JVGLXNK8N9"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    
+    // --- (NEW) Custom Modal Functions ---
+    const modal = document.getElementById('customModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMessage = document.getElementById('modalMessage');
+    const modalBtnConfirm = document.getElementById('modalBtnConfirm');
+    const modalBtnCancel = document.getElementById('modalBtnCancel');
+    let resolvePromise;
+
+    function showModal(title, message, type) {
+      modalTitle.innerText = title;
+      modalMessage.innerText = message;
+      modal.style.display = 'flex';
+      
+      if (type === 'alert') {
+        modalBtnConfirm.innerText = 'ตกลง';
+        modalBtnCancel.style.display = 'none';
+      } else { // 'confirm'
+        modalBtnConfirm.innerText = 'ยืนยัน';
+        modalBtnCancel.innerText = 'ยกเลิก';
+        modalBtnCancel.style.display = 'inline-block';
+      }
+      
+      return new Promise((resolve) => {
+        resolvePromise = resolve;
+        modalBtnConfirm.onclick = () => {
+          modal.style.display = 'none';
+          resolvePromise(true); 
+        };
+        modalBtnCancel.onclick = () => {
+          modal.style.display = 'none';
+          resolvePromise(false);
+        };
+      });
+    }
+    function customAlert(title, message) {
+      return showModal(title, message, 'alert');
+    }
+    function customConfirm(title, message) {
+      return showModal(title, message, 'confirm');
+    }
+    // --- End Custom Modal Functions ---
+
+    auth.onAuthStateChanged(user => {
+      if (!user) {
+        window.location.href = 'index.html';
+      } else {
+        loadOrders();
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      auth.signOut();
+    });
+
+    function loadOrders() {
+      // (ฟังก์ชันนี้เหมือนเดิม)
+      const listDiv = document.getElementById('order-list');
+      const loadingDiv = document.getElementById('loading');
+      db.collection("orders")
+        .orderBy("createdAt", "desc")
+        .onSnapshot((snapshot) => {
+          loadingDiv.style.display = 'none';
+          if (snapshot.empty) {
+            listDiv.innerHTML = '<div id="no-orders">ยังไม่มีออเดอร์</div>';
+            return;
+          }
+          snapshot.docChanges().forEach((change) => {
+            const order = change.doc.data();
+            const docId = change.doc.id;
+            const cardHtml = createOrderCard(order, docId);
+            const existingCard = document.getElementById(docId);
+            if (change.type === "added") {
+              listDiv.insertAdjacentHTML('afterbegin', cardHtml);
+            }
+            if (change.type === "modified") {
+              if (existingCard) {
+                existingCard.outerHTML = cardHtml;
+              }
+            }
+            if (change.type === "removed") {
+              if (existingCard) {
+                existingCard.remove();
+              }
+            }
+          });
+        }, (err) => {
+          console.error("Error listening to orders:", err);
+          loadingDiv.innerText = "เกิดข้อผิดพลาดในการโหลดข้อมูล";
+        });
+    }
+
+    // (*** UPDATE ***) แก้ไขฟังก์ชันนี้ทั้งหมด
+    async function updateOrderStatus(orderId, newStatus) {
+      if (newStatus === 'cancelled') {
+        // (1) เปลี่ยนจาก confirm เป็น customConfirm
+        const userConfirmed = await customConfirm('ยืนยันการยกเลิก', 'คุณต้องการ "ยกเลิก" ออเดอร์นี้ใช่หรือไม่?');
+        if (!userConfirmed) {
+          return;
+        }
+      }
+      
+      try {
+        await db.collection("orders").doc(orderId).update({
+          status: newStatus
+        });
+      } catch (err) {
+        console.error("Error updating status:", err);
+        // (2) เปลี่ยนจาก alert เป็น customAlert
+        await customAlert("เกิดข้อผิดพลาด", err.message);
+      }
+    }
+
+    function formatStatus(status) {
+      // (ฟังก์ชันนี้เหมือนเดิม)
+      switch (status) {
+        case 'pending': return 'รอร้านยืนยัน';
+        case 'cooking': return 'กำลังเตรียมอาหาร';
+        case 'delivering': return 'กำลังจัดส่ง';
+        case 'delivered': return 'จัดส่งสำเร็จ';
+        case 'cancelled': return 'ยกเลิกแล้ว';
+        default: return status;
+      }
+    }
+    function getStatusClass(status) {
+      // (ฟังก์ชันนี้เหมือนเดิม)
+      switch (status) {
+        case 'pending': return 'status-pending';
+        case 'cooking': return 'status-cooking';
+        case 'delivering': return 'status-delivering';
+        case 'delivered': return 'status-delivered';
+        case 'cancelled': return 'status-cancelled';
+        default: return '';
+      }
+    }
+    function formatTimestamp(timestamp) {
+      // (ฟังก์ชันนี้เหมือนเดิม)
+      if (!timestamp) return 'N/A';
+      const date = timestamp.toDate(); 
+      return date.toLocaleString('th-TH', {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function createOrderCard(order, docId) {
+      // (ฟังก์ชันนี้เหมือนเดิม)
+      let itemsHtml = '';
+      order.items.forEach(item => {
+        const quantity = item.quantity || 1; 
+        const itemTotalPrice = item.price * quantity;
+        itemsHtml += `
+          <div class="order-item">
+            <span>${quantity} x ${item.name}</span>
+            <span>฿${itemTotalPrice}</span>
+          </div>
+        `;
+      });
+      
+      const statusText = formatStatus(order.status);
+      const statusClass = getStatusClass(order.status);
+      let controlsHtml = '';
+      switch (order.status) {
+        case 'pending':
+          controlsHtml = `
+            <div class="status-text">
+              <span class="order-status ${statusClass}">${statusText}</span>
+            </div>
+            <div>
+              <button class="admin-btn admin-btn-accept" onclick="updateOrderStatus('${docId}', 'cooking')">
+                ✅ ยืนยัน (เริ่มทำ)
+              </button>
+              <button class="admin-btn admin-btn-cancel" onclick="updateOrderStatus('${docId}', 'cancelled')">
+                ❌ ยกเลิก
+              </button>
+            </div>
+          `;
+          break;
+        case 'cooking':
+          controlsHtml = `
+            <div class="status-text">
+              <span class="order-status ${statusClass}">${statusText}</span>
+            </div>
+            <div>
+              <button class="admin-btn admin-btn-send" onclick="updateOrderStatus('${docId}', 'delivering')">
+                🚚 ส่งอาหาร
+              </button>
+              <button class="admin-btn admin-btn-cancel" onclick="updateOrderStatus('${docId}', 'cancelled')">
+                ❌ ยกเลิก
+              </button>
+            </div>
+          `;
+          break;
+        case 'delivering':
+          controlsHtml = `
+            <div class="status-text">
+              <span class="order-status ${statusClass}">${statusText}</span>
+            </div>
+            <span class="status-info">...รอลูกค้ายืนยันการรับ...</span>
+          `;
+          break;
+        case 'delivered':
+          controlsHtml = `
+            <span class="status-info status-delivered">✅ จัดส่งสำเร็จแล้ว</span>
+          `;
+          break;
+        case 'cancelled':
+          controlsHtml = `
+            <span class="status-info status-cancelled">❌ ยกเลิกแล้ว</span>
+          `;
+          break;
+      }
+      return `
+        <div class="order-card" id="${docId}">
+          <div class="order-header">
+            <h3>ลูกค้า: ${order.customerName}</h3>
+            <span class="order-time">สั่งเมื่อ: ${formatTimestamp(order.createdAt)}</span>
+          </div>
+          <div class="order-body">
+            <div class="customer-info">
+              <p><strong>เบอร์โทร:</strong> ${order.phone}</p>
+              <p><strong>ชำระเงิน:</strong> ${order.paymentMethod}</p>
+            </div>
+            <div class="items-info">
+              <div class="order-items">
+                ${itemsHtml}
+              </div>
+              <div class="order-total">
+                รวมทั้งหมด: ฿${order.total}
+              </div>
+            </div>
+          </div>
+          <div class="admin-controls">
+            ${controlsHtml}
+          </div>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>

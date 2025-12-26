@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>Database Seeder (สร้างข้อมูล)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Mitr', sans-serif; padding: 20px; background: #f0f0f0; }
+    button {
+      font-family: 'Mitr', sans-serif;
+      font-size: 1.2rem;
+      padding: 15px 30px;
+      cursor: pointer;
+      background: #00B14F; /* สีเขียว */
+      color: white;
+      border: none;
+      border-radius: 8px;
+    }
+    button:disabled { background: #ccc; }
+    #log {
+      margin-top: 20px;
+      padding: 15px;
+      background: #fff;
+      border-radius: 8px;
+      height: 400px;
+      overflow-y: scroll;
+      border: 1px solid #ddd;
+      font-family: monospace;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>ตัวสร้างข้อมูลร้านอาหาร (Database Seeder)</h1>
+  <p>สคริปต์นี้จะสร้างร้านอาหาร 10 ร้าน และเมนู 10 รายการต่อร้าน</p>
+  <p><strong>คำเตือน:</strong> ควรลบข้อมูลเก่าใน Collection 'restaurants' ก่อนรัน</p>
+  
+  <button id="seedBtn" onclick="seedDatabase()">
+    เริ่มสร้างข้อมูล (Seed Database)
+  </button>
+
+  <div id="log">รอการทำงาน...</div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script> 
+
+  <script>
+    // 2. PASTE YOUR FIREBASE CONFIG (จากไฟล์ index.html)
+    const firebaseConfig = {
+      apiKey: "AIzaSyAnJP2Y3otef0eBDp6Ki4fOiNDt2fqqhOg",
+      authDomain: "archewafood.firebaseapp.com",
+      projectId: "archewafood",
+      storageBucket: "archewafood.firebasestorage.app",
+      messagingSenderId: "539717560346",
+      appId: "1:539717560346:web:a9a69334d4c8a8839349a3",
+      measurementId: "G-JVGLXNK8N9"
+    };
+
+    // 3. INITIALIZE FIREBASE
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const logDiv = document.getElementById('log');
+
+    // 4. DATA POOLS (คลังข้อมูลดิบ)
+    
+    // (2) แก้ไข: ลดเหลือ 10 ร้าน (หมวดละ 2 ร้าน)
+    const restaurants = [// ... รายการเดิม ...
+      { 
+        name: 'ครัวอาชีวะ', 
+        category: 'อาหารตามสั่ง', 
+        imgUrl: 'https://images.unsplash.com/photo-1543826173-70651703c5a4?w=500' 
+      },
+      // 
+      // อาหารไทย/ตามสั่ง
+      { name: 'ครัวไทยใจดี', category: 'อาหารตามสั่ง, อาหารไทย', imgUrl: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500' },
+      { name: 'รสเด็ดกะเพราถาด', category: 'อาหารตามสั่ง', imgUrl: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500' },
+      // อิตาเลียน/พิซซ่า
+      { name: 'Pizza Paradise', category: 'พิซซ่า, อิตาเลียน', imgUrl: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500' },
+      { name: 'Roma Pasta', category: 'พาสต้า, อิตาเลียน', imgUrl: 'https://images.unsplash.com/photo-1563379926898-05f457e61501?w=500' },
+      // ญี่ปุ่น/ซูชิ
+      { name: 'Sushi Den', category: 'ซูชิ, อาหารญี่ปุ่น', imgUrl: 'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=500' },
+      { name: 'Ramen Boy', category: 'ราเมง, อาหารญี่ปุ่น', imgUrl: 'https://images.unsplash.com/photo-1557872943-16a5ac26437e?w=500' },
+      // ฟาสต์ฟู้ด/เบอร์เกอร์
+      { name: 'Burger Hub', category: 'เบอร์เกอร์, ฟาสต์ฟู้ด', imgUrl: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500' },
+      { name: 'ไก่ทอดลุงแซม', category: 'ไก่ทอด, ฟาสต์ฟู้ด', imgUrl: 'https://images.unsplash.com/photo-1569058242253-92a8c32959ab?w=500' },
+      // คาเฟ่/ของหวาน
+      { name: 'Sweet Bliss Cafe', category: 'ของหวาน, เครื่องดื่ม', imgUrl: 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=500' },
+      { name: 'The Coffee Club', category: 'กาแฟ, เครื่องดื่ม', imgUrl: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500' }
+    ];
+
+    // (3) แก้ไข: ลดเหลือ 10 เมนูต่อหมวดหมู่
+    const menus = {
+      thai: [
+        { n: 'กะเพราหมูสับ', p: 50 }, { n: 'ผัดไทยกุ้งสด', p: 80 }, { n: 'ต้มยำกุ้ง', p: 120 },
+        { n: 'ข้าวผัดปู', p: 70 }, { n: 'แกงเขียวหวานไก่', p: 60 }, { n: 'พะแนงหมู', p: 65 },
+        { n: 'คะน้าหมูกรอบ', p: 60 }, { n: 'ไข่เจียวหมูสับ', p: 40 }, { n: 'หมูทอดกระเทียม', p: 55 },
+        { n: 'ข้าวขาหมู', p: 50 }
+      ],
+      italian: [
+        { n: 'พิซซ่ามาการิต้า', p: 199 }, { n: 'พิซซ่าฮาวายเอี้ยน', p: 229 }, { n: 'พิซซ่าเปปเปอโรนี', p: 219 },
+        { n: 'สปาเก็ตตี้คาโบนาร่า', p: 150 }, { n: 'สปาเก็ตตี้ซอสหมู', p: 130 }, { n: 'ลาซานญ่าหมู', p: 180 },
+        { n: 'ผักโขมอบชีส', p: 120 }, { n: 'ขนมปังกระเทียม', p: 80 }, { n: 'ซีซาร์สลัด', p: 110 },
+        { n: 'สเต็กไก่', p: 160 }
+      ],
+      japanese: [
+        { n: 'ทงคตสึราเมง', p: 150 }, { n: 'โชยุราเมง', p: 140 }, { n: 'มิโซะราเมง', p: 145 },
+        { n: 'ข้าวหน้าปลาแซลมอน', p: 180 }, { n: 'ข้าวหน้าเนื้อ (กิวด้ง)', p: 160 }, { n: 'ข้าวหน้าหมูทอด (คัตสึด้ง)', p: 150 },
+        { n: 'แซลมอนซาชิมิ (5 ชิ้น)', p: 120 }, { n: 'ทูน่าซาชิมิ (5 ชิ้น)', p: 140 }, { n: 'ซูชิรวมเซ็ต A', p: 250 },
+        { n: 'แคลิฟอร์เนียโรล', p: 130 }
+      ],
+      fastfood: [
+        { n: 'คลาสสิกชีสเบอร์เกอร์', p: 120 }, { n: 'ดับเบิ้ลชีสเบอร์เกอร์', p: 180 }, { n: 'เบอร์เกอร์ไก่กรอบ', p: 100 },
+        { n: 'ไก่ทอด (1 ชิ้น)', p: 39 }, { n: 'ไก่ทอดชุดสุดคุ้ม (5 ชิ้น)', p: 189 }, { n: 'นักเก็ตไก่ (6 ชิ้น)', p: 69 },
+        { n: 'เฟรนช์ฟรายส์ (M)', p: 45 }, { n: 'เฟรนช์ฟรายส์ (L)', p: 65 }, { n: 'หัวหอมทอด', p: 55 },
+        { n: 'ฮอทดอกคลาสสิก', p: 50 }
+      ],
+      cafe: [
+        { n: 'อเมริกาโน่ (ร้อน/เย็น)', p: 50 }, { n: 'ลาเต้ (ร้อน/เย็น)', p: 60 }, { n: 'คาปูชิโน่ (ร้อน/เย็น)', p: 60 },
+        { n: 'มอคค่า (ร้อน/เย็น)', p: 65 }, { n: 'ชาเขียวมัทฉะลาเต้', p: 70 }, { n: 'ชาไทย', p: 55 },
+        { n: 'โกโก้เย็น', p: 60 }, { n: 'นมชมพู', p: 50 }, { n: 'อิตาเลียนโซดา', p: 45 },
+        { n: 'ครัวซองต์เนยสด', p: 55 }
+      ]
+    };
+    
+    // เลือกกลุ่มเมนูตามหมวดหมู่
+    function getMenuSet(category) {
+      if (category.includes('อิตาเลียน') || category.includes('พิซซ่า')) return menus.italian;
+      if (category.includes('ญี่ปุ่น') || category.includes('ซูชิ')) return menus.japanese;
+      if (category.includes('ฟาสต์ฟู้ด') || category.includes('เบอร์เกอร์')) return menus.fastfood;
+      if (category.includes('คาเฟ่') || category.includes('ของหวาน')) return menus.cafe;
+      return menus.thai; // Default
+    }
+
+    // ฟังก์ชันสุ่มราคาเล็กน้อย
+    function getRandomPrice(basePrice) {
+      // สุ่มบวกลบไม่เกิน 10%
+      const variation = Math.random() * (basePrice * 0.1);
+      return Math.round(basePrice + variation - (basePrice * 0.05));
+    }
+    
+    // 5. THE SEED FUNCTION
+    async function seedDatabase() {
+      document.getElementById('seedBtn').disabled = true;
+      document.getElementById('seedBtn').innerText = "กำลังสร้างข้อมูล...";
+      logDiv.innerHTML = 'เริ่มต้นกระบวนการ...\n';
+
+      try {
+        // (4) แก้ไข: วนลูป 10 ร้าน (ตาม .length ของอาร์เรย์ใหม่)
+        for (let i = 0; i < restaurants.length; i++) {
+          const res = restaurants[i];
+          // (5) แก้ไข: อัปเดตข้อความ Log
+          logDiv.innerHTML += `\n[${i+1}/10] ➡️ กำลังสร้างร้าน: ${res.name} ...\n`;
+
+          // (A) เพิ่มร้านอาหารลง Collection 'restaurants'
+          const resRef = await db.collection("restaurants").add({
+            name: res.name,
+            category: res.category,
+            imgUrl: res.imgUrl
+          });
+          
+          logDiv.innerHTML += `  ✅ สร้างร้านสำเร็จ (ID: ${resRef.id})\n`;
+          // (6) แก้ไข: อัปเดตข้อความ Log
+          logDiv.innerHTML += `    ⏳ กำลังสร้างเมนู 10 รายการสำหรับร้านนี้...\n`;
+
+          // (B) เลือกชุดเมนูตามหมวดหมู่
+          const menuSet = getMenuSet(res.category);
+          
+          // (7) แก้ไข: วนลูปสร้างเมนู 10 รายการ
+          for (let j = 0; j < 10; j++) {
+            const menuItem = menuSet[j]; // เลือกเมนูจากคลัง
+            
+            const menuData = {
+              name: menuItem.n,
+              price: getRandomPrice(menuItem.p), // สุ่มราคาเล็กน้อย
+              imgUrl: "" // เว้นว่างไว้ก่อน
+            };
+            
+            // (C) เพิ่มเมนูลง Subcollection 'menu' ของร้านนั้นๆ
+            await db.collection("restaurants").doc(resRef.id).collection("menu").add(menuData);
+          }
+          logDiv.innerHTML += `    ✅ สร้างเมนู 10 รายการสำเร็จ!\n`;
+        }
+        
+        // (8) แก้ไข: อัปเดตข้อความสรุป
+        logDiv.innerHTML += `\n🎉🎉🎉 \n**สร้างข้อมูลทั้งหมด 10 ร้าน และ 100 เมนูสำเร็จ!**\nคุณสามารถปิดหน้านี้ และลบไฟล์ seed.html ได้เลย`;
+        document.getElementById('seedBtn').innerText = "สร้างข้อมูลสำเร็จ!";
+
+      } catch (err) {
+        logDiv.innerHTML += `\n\n❌ เกิดข้อผิดพลาดร้ายแรง: ${err.message}`;
+        console.error(err);
+        document.getElementById('seedBtn').disabled = false;
+        document.getElementById('seedBtn').innerText = "ลองอีกครั้ง";
+      }
+    }
+  </script>
+
+</body>
+</html>

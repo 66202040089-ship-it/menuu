@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เมนูอาหาร - Food Delivery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #00B14F; 
+      --primary-hover: #009A45;
+    }
+    body { margin: 0; font-family: 'Mitr', sans-serif; background: #f9f9f9; }
+    .header { 
+      background: white; padding: 20px 40px; display: flex; 
+      justify-content: space-between; box-shadow: 0 2px 5px rgba(0,0,0,0.05); align-items: center; 
+    }
+    .header .controls { display: flex; gap: 15px; }
+    .nav-btn, .logout-btn {
+      background: #f1f1f1; color: #333; border: none; padding: 10px 15px;
+      font-family: 'Mitr', sans-serif; font-size: 1rem; border-radius: 4px;
+      cursor: pointer; transition: 0.3s; text-decoration: none;
+    }
+    .nav-btn:hover, .logout-btn:hover { background: #e0e0e0; }
+    .container {
+      display: flex; max-width: 1300px; margin: 20px auto;
+      padding: 20px; gap: 20px;
+    }
+    .main-content { flex: 3; }
+    #restaurant-info {
+      background: white; border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      padding: 25px; margin-bottom: 20px;
+    }
+    #restaurant-info h1 { margin: 0 0 5px 0; color: var(--primary-color); }
+    #restaurant-info p { margin: 0; color: #666; }
+    .menu-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+    .menu-item {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      padding: 15px; transition: 0.3s;
+    }
+    .menu-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .menu-details { flex-grow: 1; }
+    .menu-details h3 { margin: 0 0 5px 0; color: #333; }
+    .menu-details p { margin: 0; color: #777; font-size: 0.95rem; }
+
+    /* --- Option Styles --- */
+    .option-select { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .opt-btn {
+      padding: 4px 12px; font-size: 0.85rem; border: 1px solid #ddd;
+      background: white; border-radius: 20px; cursor: pointer;
+      font-family: 'Mitr', sans-serif; transition: 0.2s;
+    }
+    .opt-btn.active {
+      background: var(--primary-color); color: white; border-color: var(--primary-color);
+    }
+    
+    /* สไตล์สำหรับตัวเลือกอาหาร (ครัวอาชีวะ) */
+    .food-options { margin-top: 10px; font-size: 0.9rem; color: #555; }
+    .food-options select {
+      font-family: 'Mitr', sans-serif; padding: 5px; border-radius: 4px; border: 1px solid #ddd;
+      margin-bottom: 8px; width: 100%; max-width: 200px;
+    }
+    .food-options label { margin-right: 15px; cursor: pointer; display: inline-flex; align-items: center; }
+    .food-options input[type="checkbox"] { margin-right: 5px; accent-color: var(--primary-color); }
+    /* -------------------------- */
+
+    .add-btn {
+      background: var(--primary-color); color: white; border: none; padding: 10px 15px; 
+      font-family: 'Mitr', sans-serif; font-size: 1rem; border-radius: 4px;
+      cursor: pointer; transition: 0.3s; margin-top: 10px;
+    }
+    .add-btn:hover { background: var(--primary-hover); }
+    .cart-sidebar {
+      flex: 1; background: white; border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      padding: 20px; height: fit-content;
+      position: sticky; top: 20px;
+    }
+    .cart-sidebar h2 { margin-top: 0; }
+    #cart-items {
+      max-height: 300px; overflow-y: auto;
+      border-bottom: 1px solid #eee; margin-bottom: 15px;
+    }
+    #empty-cart-msg { text-align:center; color:#888; display: none; }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 8px 0; font-size: 0.95rem; border-bottom: 1px dashed #eee;
+    }
+    .cart-item .item-info { flex-grow: 1; padding-right: 10px; }
+    .cart-item .item-name { color: #333; display: block; font-weight: 500; }
+    .cart-item .item-details { color: #888; font-size: 0.8rem; display: block; }
+    .cart-item .item-price { color: var(--primary-color); font-weight: 600; white-space: nowrap; margin-right: 10px; }
+    .remove-btn {
+      background: #f1f1f1; color: #d93025; border: none; font-size: 0.8rem;
+      cursor: pointer; border-radius: 4px; padding: 2px 8px; font-family: 'Mitr', sans-serif; height: fit-content;
+    }
+    #cart-total { font-size: 1.1rem; font-weight: 600; display: flex; justify-content: space-between; margin-bottom: 15px; }
+    .checkout-btn {
+      width: 100%; background: #28a745; color: white; padding: 12px;
+      border: none; cursor: pointer; font-size: 1.1rem; border-radius: 4px;
+      transition: 0.3s; font-family: 'Mitr', sans-serif;
+    }
+    #loading { text-align: center; padding: 40px; color: #666; }
+    
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 1000;
+    }
+    .modal-content {
+      background: white; border-radius: 8px; padding: 25px 30px;
+      min-width: 300px; max-width: 450px; text-align: center;
+    }
+    .modal-actions { display: flex; justify-content: center; gap: 15px; margin-top: 20px; }
+    .modal-btn { border: none; padding: 10px 20px; font-family: 'Mitr', sans-serif; border-radius: 4px; cursor: pointer; }
+    .modal-btn.confirm { background: var(--primary-color); color: white; }
+    .modal-btn.cancel { background: #f1f1f1; color: #333; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="controls">
+      <a href="shop.html" class="nav-btn">กลับหน้าร้าน</a>
+      <a href="history.html" class="nav-btn">ประวัติการสั่งซื้อ</a>
+    </div>
+    <button id="logoutBtn" class="logout-btn">ออกจากระบบ</button>
+  </div>
+
+  <div class="container">
+    <div class="main-content">
+      <div id="restaurant-info">
+        <h1 id="res-name">กำลังโหลด...</h1>
+        <p id="res-category"></p>
+      </div>
+      <div id="menu-list" class="menu-grid">
+        <div id="loading">กำลังโหลดเมนู...</div>
+      </div>
+    </div>
+    <div class="cart-sidebar">
+      <h2>ตะกร้าของคุณ</h2>
+      <p id="empty-cart-msg">ตะกร้าว่าง</p>
+      <div id="cart-items"></div>
+      <div id="cart-total">
+        <span>รวมทั้งหมด:</span>
+        <span id="total-price">฿0</span>
+      </div>
+      <button class="checkout-btn" onclick="doCheckout()">สั่งซื้อ</button>
+    </div>
+  </div>
+
+  <div id="customModal" class="modal-overlay" style="display:none;">
+    <div class="modal-content">
+      <h3 id="modalTitle">หัวข้อ</h3>
+      <p id="modalMessage">ข้อความ...</p>
+      <div class="modal-actions">
+        <button id="modalBtnConfirm" class="modal-btn confirm">ตกลง</button>
+        <button id="modalBtnCancel" class="modal-btn cancel">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAnJP2Y3otef0eBDp6Ki4fOiNDt2fqqhOg",
+      authDomain: "archewafood.firebaseapp.com",
+      projectId: "archewafood",
+      storageBucket: "archewafood.firebasestorage.app",
+      messagingSenderId: "539717560346",
+      appId: "1:539717560346:web:a9a69334d4c8a8839349a3",
+      measurementId: "G-JVGLXNK8N9"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    
+    let cart = {}; 
+    let selectedOptions = {}; // เก็บค่า options ของแต่ละเมนู
+
+    const modal = document.getElementById('customModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMessage = document.getElementById('modalMessage');
+    const modalBtnConfirm = document.getElementById('modalBtnConfirm');
+    const modalBtnCancel = document.getElementById('modalBtnCancel');
+    let resolvePromise;
+
+    function showModal(title, message, type) {
+      modalTitle.innerText = title;
+      modalMessage.innerText = message;
+      modal.style.display = 'flex';
+      if (type === 'alert') {
+        modalBtnConfirm.innerText = 'ตกลง';
+        modalBtnCancel.style.display = 'none';
+      } else {
+        modalBtnConfirm.innerText = 'ยืนยัน';
+        modalBtnCancel.innerText = 'ยกเลิก';
+        modalBtnCancel.style.display = 'inline-block';
+      }
+      return new Promise((resolve) => {
+        resolvePromise = resolve;
+        modalBtnConfirm.onclick = () => { modal.style.display = 'none'; resolvePromise(true); };
+        modalBtnCancel.onclick = () => { modal.style.display = 'none'; resolvePromise(false); };
+      });
+    }
+
+    async function customAlert(title, message) { return showModal(title, message, 'alert'); }
+    // เพิ่มฟังก์ชันยืนยัน
+    async function customConfirm(title, message) { return showModal(title, message, 'confirm'); }
+
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) {
+        window.location.href = 'index.html';
+      } else {
+        const params = new URLSearchParams(window.location.search);
+        const restaurantId = params.get('id');
+        if (restaurantId) {
+          loadRestaurantDetails(restaurantId);
+          loadMenu(restaurantId);
+          renderCart();
+        } else {
+          await customAlert("เกิดข้อผิดพลาด", "ไม่พบรหัสร้านอาหาร กำลังกลับไปหน้าหลัก");
+          window.location.href = 'shop.html';
+        }
+      }
+    });
+
+    // แก้ไขให้มีแจ้งเตือนก่อนออก
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      const shouldLogout = await customConfirm('ออกจากระบบ', 'คุณแน่ใจที่จะออกจากระบบใช่มั้ย?');
+      if (shouldLogout) {
+        auth.signOut();
+      }
+    });
+
+    async function loadRestaurantDetails(id) {
+      try {
+        const doc = await db.collection("restaurants").doc(id).get();
+        if (doc.exists) {
+          const res = doc.data();
+          document.getElementById('res-name').innerText = res.name;
+          document.getElementById('res-category').innerText = res.category;
+        }
+      } catch (err) { console.error(err); }
+    }
+
+    async function loadMenu(id) {
+      const menuDiv = document.getElementById('menu-list');
+      const loadingDiv = document.getElementById('loading');
+      try {
+        const resDoc = await db.collection("restaurants").doc(id).get();
+        const resName = resDoc.data().name;
+        
+        // ตรวจสอบประเภทร้านค้า
+        const isCoffeeShop = resName === "COFFEE & TEA";
+        const isKruaArcheewa = resName === "ครัวอาชีวะ";
+        let resType = 'normal';
+        if (isCoffeeShop) resType = 'coffee';
+        if (isKruaArcheewa) resType = 'krua';
+
+        const snapshot = await db.collection("restaurants").doc(id).collection("menu").get();
+        if (snapshot.empty) {
+          loadingDiv.innerText = "ร้านนี้ยังไม่มีเมนู";
+          return;
+        }
+
+        let html = '';
+        snapshot.forEach(doc => {
+          const item = doc.data();
+          const itemId = doc.id;
+          
+          let optionHtml = '';
+          
+          // 1. Logic สำหรับร้านกาแฟ
+          if (resType === 'coffee') {
+            optionHtml = `
+              <div class="option-select" id="opts-${itemId}">
+                <button class="opt-btn active" onclick="setCoffeeOption('${itemId}', 'ร้อน', 0)">ร้อน</button>
+                <button class="opt-btn" onclick="setCoffeeOption('${itemId}', 'เย็น', 5)">เย็น (+5)</button>
+                <button class="opt-btn" onclick="setCoffeeOption('${itemId}', 'ปั่น', 10)">ปั่น (+10)</button>
+              </div>
+            `;
+          } 
+          // 2. Logic สำหรับร้านครัวอาชีวะ (เพิ่มเนื้อสัตว์ + ไข่ดาว/เจียว)
+          else if (resType === 'krua') {
+            // ตรวจสอบเมนูยกเว้นไข่ (สุกี้, ราดหน้า)
+            const noEggMenus = ['สุกี้น้ำ', 'สุกี้แห้ง', 'ราดหน้า'];
+            const hideEggs = noEggMenus.some(menuName => item.name.includes(menuName));
+
+            let eggOptionsHtml = '';
+            if (!hideEggs) {
+              eggOptionsHtml = `
+                <div>
+                  <label><input type="checkbox" onchange="toggleFoodAddon('${itemId}', 'ไข่ดาว', 5, this)">ไข่ดาว (+5)</label>
+                  <label><input type="checkbox" onchange="toggleFoodAddon('${itemId}', 'ไข่เจียว', 5, this)">ไข่เจียว (+5)</label>
+                </div>
+              `;
+            }
+
+            optionHtml = `
+              <div class="food-options" id="opts-${itemId}">
+                <div>
+                   เลือกเนื้อสัตว์:<br>
+                   <select onchange="setFoodMeat('${itemId}', this)">
+                     <option value="หมู|0">หมู</option>
+                     <option value="ไก่|0">ไก่</option>
+                     <option value="กุ้ง|5">กุ้ง (+5)</option>
+                     <option value="หมึก|5">หมึก (+5)</option>
+                     <option value="รวมมิตร|5">รวมมิตร (+5)</option>
+                   </select>
+                </div>
+                ${eggOptionsHtml}
+              </div>
+            `;
+          }
+
+          html += `
+            <div class="menu-item">
+              <div class="menu-details">
+                <h3>${item.name}</h3>
+                <p>ราคา: ฿${item.price}</p>
+                ${optionHtml}
+              </div>
+              <div>
+                 <button class="add-btn" onclick="addToCartPrep('${itemId}', '${item.name}', ${item.price}, '${resType}')">
+                   + เพิ่ม
+                 </button>
+              </div>
+            </div>
+          `;
+        });
+        loadingDiv.style.display = 'none';
+        menuDiv.innerHTML = html;
+      } catch (err) { console.error(err); }
+    }
+
+    // --- Coffee Logic ---
+    function setCoffeeOption(itemId, type, extra) {
+      selectedOptions[itemId] = { type, extra };
+      const btns = document.getElementById(`opts-${itemId}`).querySelectorAll('.opt-btn');
+      btns.forEach(b => {
+        b.classList.remove('active');
+        if(b.innerText.includes(type)) b.classList.add('active');
+      });
+    }
+
+    // --- Krua Archeewa Logic ---
+    function ensureFoodOption(itemId) {
+      if (!selectedOptions[itemId]) {
+        selectedOptions[itemId] = { 
+          meat: 'หมู', 
+          meatPrice: 0, 
+          addons: [] 
+        };
+      }
+    }
+
+    function setFoodMeat(itemId, selectElem) {
+      ensureFoodOption(itemId);
+      const [meat, price] = selectElem.value.split('|');
+      selectedOptions[itemId].meat = meat;
+      selectedOptions[itemId].meatPrice = parseInt(price);
+    }
+
+    function toggleFoodAddon(itemId, name, price, checkboxElem) {
+      ensureFoodOption(itemId);
+      if (checkboxElem.checked) {
+        selectedOptions[itemId].addons.push({ name, price });
+      } else {
+        selectedOptions[itemId].addons = selectedOptions[itemId].addons.filter(a => a.name !== name);
+      }
+    }
+
+    // --- Add to Cart Logic ---
+    function addToCartPrep(id, name, basePrice, resType) {
+      let finalName = name;
+      let finalPrice = basePrice;
+      
+      if (resType === 'coffee') {
+        const opt = selectedOptions[id] || { type: 'ร้อน', extra: 0 };
+        finalName = `${name} (${opt.type})`;
+        finalPrice = basePrice + opt.extra;
+      } 
+      else if (resType === 'krua') {
+        // ถ้ายังไม่ได้เลือกอะไรเลย ให้ default เป็น หมู
+        const opt = selectedOptions[id] || { meat: 'หมู', meatPrice: 0, addons: [] };
+        
+        // สร้างชื่อเมนู เช่น กะเพรา (กุ้ง) +ไข่ดาว
+        finalName = `${name} (${opt.meat})`;
+        finalPrice = basePrice + opt.meatPrice;
+
+        // ต่อท้ายด้วยท็อปปิ้ง
+        if (opt.addons.length > 0) {
+          opt.addons.forEach(addon => {
+            finalName += ` + ${addon.name}`;
+            finalPrice += addon.price;
+          });
+        }
+      }
+
+      const cartKey = `${id}-${finalName}`; 
+      if (cart[cartKey]) {
+        cart[cartKey].quantity++;
+      } else {
+        cart[cartKey] = { id, name: finalName, price: finalPrice, quantity: 1, key: cartKey };
+      }
+      renderCart();
+    }
+
+    function removeFromCart(key) {
+      if (cart[key]) {
+        cart[key].quantity--;
+        if (cart[key].quantity <= 0) delete cart[key];
+      }
+      renderCart();
+    }
+    
+    function renderCart() {
+      const cartItemsDiv = document.getElementById('cart-items');
+      const emptyMsg = document.getElementById('empty-cart-msg');
+      const cartValues = Object.values(cart);
+      cartItemsDiv.innerHTML = ''; 
+      let totalPrice = 0;
+
+      if (cartValues.length === 0) {
+        emptyMsg.style.display = 'block';
+      } else {
+        emptyMsg.style.display = 'none';
+        cartValues.forEach(item => {
+          const itemTotal = item.price * item.quantity;
+          cartItemsDiv.innerHTML += `
+            <div class="cart-item">
+              <div class="item-info">
+                <span class="item-name">${item.quantity} x ${item.name}</span>
+              </div>
+              <span class="item-price">฿${itemTotal}</span>
+              <button class="remove-btn" onclick="removeFromCart('${item.key}')">ลบ</button>
+            </div>
+          `;
+          totalPrice += itemTotal;
+        });
+      }
+      document.getElementById('total-price').innerText = '฿' + totalPrice;
+    }
+
+    function doCheckout() {
+      const cartArray = Object.values(cart); 
+      if(cartArray.length === 0) return customAlert("ตะกร้าว่าง", "กรุณาเลือกเมนูก่อนสั่งซื้อครับ");
+      localStorage.setItem('foodCart', JSON.stringify(cartArray));
+      window.location.href = 'checkout.html';
+    }
+  </script>
+</body>
+</html>

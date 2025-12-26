@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>เข้าสู่ระบบ - Food at Phetchaburi Vocational College</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  
+  <style>
+    /* --- 1. Base Setup --- */
+    :root {
+      --primary-color: #00B14F; /* Grab Green */
+      --primary-hover: #009A45;
+      --font-family: 'Mitr', sans-serif;
+      --text-dark: #333;
+      --text-light: #666;
+      --border-color: #ddd;
+      --bg-light: #f5f5f5;
+    }
+    
+    body { 
+      margin: 0; 
+      font-family: var(--font-family); 
+      background: var(--bg-light);
+      display: flex;
+      height: 100vh;
+      overflow: hidden; /* ป้องกันการเลื่อน */
+      
+      /* ⛔ ป้องกันการเลือกข้อความ ⛔ */
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+
+    /* --- 2. Layout (Split Screen) --- */
+    
+    /* ด้านซ้าย (Hero Panel) */
+    .hero-panel {
+      flex: 1;
+      background-color: var(--primary-color);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+      text-align: center;
+      position: relative;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-panel h1 {
+      font-size: 2.5rem;
+      font-weight: 600;
+      margin: 0 0 10px 0;
+    }
+    .hero-panel p {
+      font-size: 1.2rem;
+      font-weight: 300;
+      opacity: 0.9;
+    }
+
+    /* ด้านขวา (Form Panel) */
+    .form-panel {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-y: auto; /* ให้เลื่อนได้ถ้าจอเล็ก */
+    }
+
+    /* --- 3. Auth Card Styling --- */
+    .auth-card { 
+      background: white; 
+      width: 100%; 
+      max-width: 420px; 
+      padding: 40px; 
+      border-radius: 12px; 
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+      box-sizing: border-box;
+    }
+    
+    /* --- ปรับปรุงส่วน Logo --- */
+    .logo-container {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    .logo-img {
+      width: 100px; /* ปรับขนาดรูปโลโก้ได้ที่นี่ */
+      height: 100px;
+      object-fit: contain; /* ให้รูปรักษาสัดส่วน */
+      margin-bottom: 15px;
+      border-radius: 50%; /* ทำให้รูปมนกลม (ถ้าต้องการสี่เหลี่ยมให้ลบบรรทัดนี้) */
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05); /* เงาบางๆ ให้โลโก้ */
+      background: white;
+    }
+    .logo-text {
+      color: var(--primary-color);
+      font-size: 1.8rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    
+    .tabs { 
+      display: flex; 
+      margin-bottom: 25px; 
+      border-bottom: 1px solid var(--border-color); 
+    }
+    .tab-item { 
+      flex: 1; 
+      text-align: center; 
+      padding: 12px; 
+      cursor: pointer; 
+      color: var(--text-light); 
+      transition: 0.3s;
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+    .tab-item.active { 
+      color: var(--primary-color); 
+      border-bottom: 3px solid var(--primary-color); 
+      font-weight: 600; 
+    }
+    
+    /* --- 4. Form Elements --- */
+    .input-group {
+      position: relative;
+      margin-bottom: 15px;
+    }
+    .input-group i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+    }
+    input { 
+      width: 100%; 
+      padding: 14px 14px 14px 45px; /* เพิ่ม padding ซ้ายสำหรับไอคอน */
+      border: 1px solid var(--border-color); 
+      box-sizing: border-box; 
+      border-radius: 8px; 
+      font-family: var(--font-family); 
+      font-size: 1rem; 
+      transition: 0.3s; 
+    }
+    input:focus { 
+      border-color: var(--primary-color); 
+      outline: none; 
+      box-shadow: 0 0 0 3px rgba(0, 177, 79, 0.2);
+    }
+    
+    button { 
+      width: 100%; 
+      background: var(--primary-color); 
+      color: white; 
+      padding: 14px; 
+      border: none; 
+      cursor: pointer; 
+      font-size: 1.1rem; 
+      border-radius: 8px; 
+      transition: 0.3s; 
+      font-family: var(--font-family); 
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    button:hover { 
+      background: var(--primary-hover); 
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 177, 79, 0.3);
+    }
+    button:disabled { 
+      background: #ccc; 
+      cursor: not-allowed; 
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .forgot-link { 
+      display: block; 
+      text-align: right; 
+      margin-bottom: 20px; 
+      color: var(--text-light); 
+      font-size: 0.9rem; 
+      text-decoration: none; 
+    }
+    .forgot-link:hover { 
+      color: var(--primary-color); 
+      text-decoration: underline; 
+    }
+    
+    .error, .success {
+      font-size: 0.9rem; 
+      text-align: center; 
+      margin-bottom: 15px; 
+      display: none; 
+      padding: 12px; 
+      border-radius: 8px;
+    }
+    .error { color: #d93025; background: #ffe6e6; }
+    .success { color: #188038; background: #e6f4ea; }
+    
+    .back-btn { background: #f1f1f1; color: #333; }
+    .back-btn:hover { background: #e0e0e0; box-shadow: none; }
+    
+    /* --- 5. Responsive (สำหรับจอมือถือ) --- */
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+        height: auto;
+        overflow-y: auto;
+      }
+      .hero-panel {
+        display: none; /* ซ่อนด้านซ้ายไปเลยในจอมือถือ */
+      }
+      .form-panel {
+        flex: 1;
+        padding: 0;
+        min-height: 100vh;
+      }
+      .auth-card {
+        border-radius: 0;
+        box-shadow: none;
+        max-width: none;
+        padding: 40px 20px; /* ลด padding ข้าง */
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hero-panel">
+    <h1>ยินดีต้อนรับ</h1>
+    <p>สั่งอาหารได้สะดวก รวดเร็ว และปลอดภัย</p>
+  </div>
+
+  <div class="form-panel">
+    <div class="auth-card">
+      
+      <div class="logo-container">
+        <img src="https://lh4.googleusercontent.com/proxy/yizTgpx8fEfxBBye-SrPWOAcJet2jZW6Wz4YzV2ec_vZEPfKi5bN55URfNYkPtMWqTDKvHbLFMHvnsqwqKNAtL9fpJoNWAW1ixU02w7gkssm-bIKp_kab6ZXTfiSdKS2" alt="Logo" class="logo-img">
+        
+        <div class="logo-text">Food at Phetchaburi Vocational College</div>
+      </div>
+
+      <div class="tabs" id="tabContainer">
+        <div class="tab-item active" onclick="switchTab('login')">เข้าสู่ระบบ</div>
+        <div class="tab-item" onclick="switchTab('register')">สมัครใหม่</div>
+      </div>
+
+      <div id="errMsg" class="error"></div>
+      <div id="successMsg" class="success"></div>
+
+      <form id="loginForm" onsubmit="doLogin(event)">
+        <div class="input-group">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" id="lEmail" placeholder="อีเมล" required>
+        </div>
+        <div class="input-group">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="lPass" placeholder="รหัสผ่าน" required>
+        </div>
+        <a href="#" class="forgot-link" onclick="switchTab('reset')">ลืมรหัสผ่าน?</a>
+        <button id="lBtn">เข้าสู่ระบบ</button>
+      </form>
+
+      <form id="regForm" onsubmit="doReg(event)" style="display:none;">
+        <div class="input-group">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" id="rEmail" placeholder="อีเมล" required>
+        </div>
+        <div class="input-group">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="rPass" placeholder="รหัสผ่าน (6 ตัวขึ้นไป)" required minlength="6">
+        </div>
+        <div class="input-group">
+          <i class="fa-solid fa-check-double"></i>
+          <input type="password" id="rPass2" placeholder="ยืนยันรหัสผ่าน" required>
+        </div>
+        <button id="rBtn">สมัครสมาชิก</button>
+        <button type="button" class="back-btn" onclick="switchTab('login')">กลับไปเข้าสู่ระบบ</button>
+      </form>
+
+      <form id="resetForm" onsubmit="doReset(event)" style="display:none;">
+        <h3 style="text-align:center; color:#333; margin-top:0;">รีเซ็ตรหัสผ่าน</h3>
+        <p style="font-size:0.95rem; color:#666; text-align:center; margin-bottom:20px;">กรอกอีเมลของคุณ ระบบจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปให้</p>
+        <div class="input-group">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" id="resetEmail" placeholder="กรอกอีเมลของคุณ" required>
+        </div>
+        <button id="resetBtn">ส่งลิงก์รีเซ็ต</button>
+        <button type="button" class="back-btn" onclick="switchTab('login')">ยกเลิก</button>
+      </form>
+
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+  <script>
+    // --- (1) Firebase Config (ใช้ตัวเดียวกับไฟล์อื่น) ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyAnJP2Y3otef0eBDp6Ki4fOiNDt2fqqhOg",
+      authDomain: "archewafood.firebaseapp.com",
+      projectId: "archewafood",
+      storageBucket: "archewafood.firebasestorage.app",
+      messagingSenderId: "539717560346",
+      appId: "1:539717560346:web:a9a69334d4c8a8839349a3",
+      measurementId: "G-JVGLXNK8N9"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // --- (2) ⛔ ป้องกันการคัดลอกและคลิกขวา ⛔ ---
+    document.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+    });
+    document.addEventListener('copy', (e) => {
+      e.preventDefault();
+    });
+
+    // --- (3) ตรวจสอบถ้าล็อกอินแล้วให้ไปหน้า Shop ---
+    auth.onAuthStateChanged(user => {
+      if(user) {
+        window.location.href='shop.html';
+      }
+    });
+
+    // --- (4) Logic การสลับ Form ---
+    function switchTab(mode) {
+      document.getElementById('errMsg').style.display='none';
+      document.getElementById('successMsg').style.display='none';
+      const tabContainer = document.getElementById('tabContainer');
+      
+      ['loginForm','regForm','resetForm'].forEach(id => {
+        document.getElementById(id).style.display='none';
+      });
+      
+      if(mode === 'login') {
+        document.getElementById('loginForm').style.display='block';
+        tabContainer.style.display='flex';
+        updateActiveTab(0);
+      } else if(mode === 'register') {
+        document.getElementById('regForm').style.display='block';
+        tabContainer.style.display='flex';
+        updateActiveTab(1);
+      } else if(mode === 'reset') {
+        document.getElementById('resetForm').style.display='block';
+        tabContainer.style.display='none'; // ซ่อนแท็บตอนรีเซ็ต
+      }
+    }
+
+    function updateActiveTab(index) {
+      const tabs = document.querySelectorAll('.tab-item');
+      tabs.forEach((tab, i) => {
+        if(i === index) tab.classList.add('active');
+        else tab.classList.remove('active');
+      });
+    }
+
+    // --- (5) Logic การทำงาน (Login, Register, Reset) ---
+
+    // Login
+    async function doLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('lBtn'); 
+      btn.disabled=true; 
+      btn.innerText="กำลังเข้าสู่ระบบ...";
+      try {
+        await auth.signInWithEmailAndPassword(
+          document.getElementById('lEmail').value, 
+          document.getElementById('lPass').value
+        );
+        // ไม่ต้องทำอะไรต่อ onAuthStateChanged จะจับ redirect ให้อัตโนมัติ
+      }
+      catch(err) {
+        showErr("อีเมลหรือรหัสผ่านไม่ถูกต้อง"); 
+        btn.disabled=false; 
+        btn.innerText="เข้าสู่ระบบ";
+      }
+    }
+
+    // Register
+    async function doReg(e) {
+      e.preventDefault();
+      const p1 = document.getElementById('rPass').value;
+      const p2 = document.getElementById('rPass2').value;
+      if(p1 !== p2) return showErr("รหัสผ่านไม่ตรงกัน");
+
+      const btn = document.getElementById('rBtn'); 
+      btn.disabled=true; 
+      btn.innerText="กำลังสมัคร...";
+      
+      try {
+        await auth.createUserWithEmailAndPassword(
+          document.getElementById('rEmail').value, 
+          p1
+        );
+        showSuccess("สมัครสมาชิกสำเร็จ! กำลังเข้าสู่ระบบ..."); 
+      }
+      catch(err) {
+        if (err.code === 'auth/email-already-in-use') {
+          showErr("อีเมลนี้ถูกใช้งานแล้ว");
+        } else {
+          showErr(err.message);
+        }
+        btn.disabled=false; 
+        btn.innerText="สมัครสมาชิก";
+      }
+    }
+
+    // Reset Password
+    async function doReset(e) {
+      e.preventDefault();
+      const email = document.getElementById('resetEmail').value;
+      const btn = document.getElementById('resetBtn'); 
+      btn.disabled=true; 
+      btn.innerText="กำลังส่ง...";
+      
+      try {
+        await auth.sendPasswordResetEmail(email);
+        showSuccess("✅ ส่งลิงก์รีเซ็ตไปที่ "+email+" แล้ว");
+        btn.disabled=false; 
+        btn.innerText="ส่งอีกครั้ง";
+      } catch(err) {
+        showErr("ไม่พบอีเมลนี้ในระบบ"); 
+        btn.disabled=false; 
+        btn.innerText="ส่งลิงก์รีเซ็ต";
+      }
+    }
+
+    // Function แสดง Error/Success
+    function showErr(text) { 
+      const e = document.getElementById('errMsg'); 
+      e.innerText = text; 
+      e.style.display = 'block'; 
+      document.getElementById('successMsg').style.display='none'; 
+    }
+    function showSuccess(text) { 
+      const s = document.getElementById('successMsg'); 
+      s.innerText = text; 
+      s.style.display = 'block'; 
+      document.getElementById('errMsg').style.display='none'; 
+    }
+  </script>
+</body>
+</html>
